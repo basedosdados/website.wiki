@@ -22,6 +22,8 @@ Dentro da página principal são definidos as diferentes seções, como `Catalog
 Configurações globais das páginas do Blog (acredito, depois revisar).
 
 ## Configurações específicas (elementos)
+
+Explicação do Autor do design Atômico [aqui](https://bradfrost.com/blog/post/atomic-web-design/)
  
 ### [Átomos](https://github.com/basedosdados/website/tree/master/next/components/atoms)
 
