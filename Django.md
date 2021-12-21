@@ -1,0 +1,1 @@
+Aqui entra um tutorial de como rodar local, criar páginas para teste, como escrevre no Django (Markdown) etc
