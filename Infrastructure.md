@@ -35,7 +35,7 @@ Atualmente utilizamos [dois ambientes em nosso website](https://github.com/based
 
     1. É necessário um pull-request, ou seja, não é possível realizar um commit diretamente nela. Este pull-request deve ser aprovado por no mínimo um membro da equipe.
     2. No pull-request é acionada a action [Continuous Integration](#continuous-integration) e a mesma deve ser concluída com sucesso para que o merge nesta branch seja possível.
-    3. O ambiente de `staging` deve ter sido realizado com sucesso para que seja possível o merge do pull-request.
+    3. O deploy do ambiente de `staging` deve ter sido realizado com sucesso para que seja possível o merge do pull-request.
     4. O push nesta branch está restringido apenas para usuários que tenham a permissão de administrador ou colaborador da organização.
 
 A action é acionada quando ocorre um push para uma destas duas branches que estão conectadas aos ambientes.
