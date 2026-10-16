@@ -54,7 +54,7 @@ Atualmente utilizamos [dois ambientes em nosso website](https://github.com/based
 
 2. [production](https://basedosdados.org/): Produção, onde os clientes utilizam para acessar o portal.
 
-    Neste Ambiente é necessário uma aprovação de algum membro da equipe **admin** ou **website**. O ambiente esta conectado com a branch `master`, esta que possuí algumas validações e aprovações necessárias sendo:
+    Neste Ambiente é necessário uma aprovação de algum membro da equipe **admin** ou **website**. O ambiente esta conectado com a branch `main`, esta que possuí algumas validações e aprovações necessárias sendo:
 
     1. É necessário um pull-request, ou seja, não é possível realizar um commit diretamente nela. Este pull-request deve ser aprovado por no mínimo um membro da equipe.
     2. No pull-request é acionada a action [Continuous Integration](#continuous-integration) e a mesma deve ser concluída com sucesso para que o merge nesta branch seja possível.
