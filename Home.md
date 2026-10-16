@@ -13,9 +13,10 @@ Wiki do repositório [`basedosdados/website`](https://github.com/basedosdados/we
 
 ## Referência
 
+- [CI/CD e deploy](CI-CD-e-deploy) — workflows, ambientes, variáveis, Helm e GKE
+- [Internacionalização e domínios](Internacionalizacao-e-dominios) — traduções, os 3 domínios, ingress e rotas por idioma
+- [Stripe](Stripe) — fluxo de pagamento e rotas `pages/api/stripe`
 - [Front-End](Front-End) ⚠️ — organização dos componentes e estilos
-- [Infrastructure](Infrastructure) ⚠️ — CI/CD e ambientes
-- [Stripe](Stripe) — integração de pagamentos
 
 ## Testes
 

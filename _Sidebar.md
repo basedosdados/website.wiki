@@ -6,9 +6,10 @@
   - [README](https://github.com/basedosdados/website/blob/main/README.md)
   - [CONTRIBUTING](https://github.com/basedosdados/website/blob/main/CONTRIBUTING.md)
 - Referência
-  - [Front-End](https://github.com/basedosdados/website/wiki/Front-End)
-  - [Infrastructure](https://github.com/basedosdados/website/wiki/Infrastructure)
+  - [CI/CD e deploy](https://github.com/basedosdados/website/wiki/CI-CD-e-deploy)
+  - [Internacionalização e domínios](https://github.com/basedosdados/website/wiki/Internacionalizacao-e-dominios)
   - [Stripe](https://github.com/basedosdados/website/wiki/Stripe)
+  - [Front-End](https://github.com/basedosdados/website/wiki/Front-End)
 - Testes
   - [Testes com o Cypress](https://github.com/basedosdados/website/wiki/Testes-com-o-Cypress)
   - [Como fazer bons testes](https://github.com/basedosdados/website/wiki/Como-fazer-bons-testes)
