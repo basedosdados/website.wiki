@@ -1,8 +1,10 @@
 - [Início](https://github.com/basedosdados/website/wiki)
 - Primeiros passos
+  - [Arquitetura](https://github.com/basedosdados/website/wiki/Arquitetura)
+  - [Setup local](https://github.com/basedosdados/website/wiki/Setup-local)
+  - [Fluxo de trabalho](https://github.com/basedosdados/website/wiki/Fluxo-de-trabalho)
   - [README](https://github.com/basedosdados/website/blob/main/README.md)
   - [CONTRIBUTING](https://github.com/basedosdados/website/blob/main/CONTRIBUTING.md)
-  - [Git Flow](https://github.com/basedosdados/backend/wiki/Boas-Pr%C3%A1ticas#segue-o-fluxo)
 - Referência
   - [Front-End](https://github.com/basedosdados/website/wiki/Front-End)
   - [Infrastructure](https://github.com/basedosdados/website/wiki/Infrastructure)

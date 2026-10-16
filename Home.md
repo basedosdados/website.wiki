@@ -6,9 +6,10 @@ Wiki do repositório [`basedosdados/website`](https://github.com/basedosdados/we
 
 ## Primeiros passos
 
-- [README](https://github.com/basedosdados/website/blob/main/README.md) — como rodar o projeto localmente
+- [Arquitetura](Arquitetura) — como o site é montado, de onde vêm os dados e como funciona a autenticação
+- [Setup local](Setup-local) — qual backend usar e problemas comuns (o passo a passo está no [README](https://github.com/basedosdados/website/blob/main/README.md))
+- [Fluxo de trabalho](Fluxo-de-trabalho) — Git Flow: uma branch, três PRs (`development`, `staging`, `main`), nunca squash
 - [CONTRIBUTING](https://github.com/basedosdados/website/blob/main/CONTRIBUTING.md) — como publicar posts no blog
-- [Fluxo de trabalho (Git Flow)](https://github.com/basedosdados/backend/wiki/Boas-Pr%C3%A1ticas#segue-o-fluxo) — uma branch, três PRs (`development`, `staging`, `main`), nunca squash
 
 ## Referência
 
