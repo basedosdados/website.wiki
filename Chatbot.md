@@ -109,8 +109,6 @@ A assinatura e o trial do chatbot passam pelo Stripe (`startChatbotTrial`, plano
 
 Na conversa nova, a página mostra uma saudação aleatória por horário (`ui.greetings`), o campo de busca e as sugestões. A última saudação fica em `localStorage` (`chatbot_last_greeting`) para não repetir.
 
-> **Nota:** o onboarding do chatbot está sendo reformulado (branch `feat/onboarding-v2`), incluindo a tela de conversa nova e nomes de arquivos desta pasta. Confira a branch antes de mexer nessa parte.
-
 ## Conteúdo e traduções
 
 | Onde | O quê |
