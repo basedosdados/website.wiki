@@ -60,4 +60,4 @@ Em desenvolvimento, `reloadOnPrerender` recarrega os JSONs de `public/locales/` 
 
 ## Rodando os testes
 
-Veja [Testes com o Cypress](Testes-com-o-Cypress).
+Veja [Testes](Testes).

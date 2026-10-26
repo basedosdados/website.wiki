@@ -1,6 +1,0 @@
-- Criar uma issue de teste! 
-- Toró de ideias de coisas que podem dar errado
-- Criar uma lista de checks para avaliar se as coisas que imaginamos que podem dar errado estão funcinando. Conectar a lista feita anteriormente com checks 
-- Executar todos checks e criar issues para problemas encontrados  
-- Pra cada vez que fizermos modificações fazer todos os testes novamente (não assumir que um teste vai passar só pq ele já passou uma vez!)
-- Caso a gente perceba outros possíveis problemas anotar e criar novos checks para problemas

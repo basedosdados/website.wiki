@@ -41,15 +41,35 @@ Todas leem o token do cookie (`req.cookies.token`) e chamam o GraphQL do backend
 
 | Rota | Parâmetros | Operação GraphQL | Retorno |
 |---|---|---|---|
-| `getPlans` | — | `query allStripePrice(active: true)` | Planos e preços ativos |
+| `getPlans` | — | `query allStripePrice(active: true)` | Preços ativos com `productSlug`, `interval` e `region`, sem os produtos "empresas" |
 | `createSubscription` | `p` = priceId, `c` = cupom (opcional) | `mutation createStripeSubscription` | `clientSecret` |
 | `validateStripeCoupon` | `p` = priceId, `c` = cupom | `mutation validateStripeCoupon` | `isValid`, `discountAmount`… |
 | `startChatbotTrial` | `p` = priceId | `mutation startChatbotTrial` | `chatbotTrialEndsAt`, `started` |
-| `getSubscriptionActive` | `p` = id da conta, `t` = tipo de assinatura (opcional) | `query allAccount(id)` | Assinatura ativa da conta |
-| `removeSubscription` | `p` = subscriptionId | `mutation deleteStripeSubscription` | Cancela no fim do período |
+| `getSubscriptionActive` | `p` = id da conta, `t` = tipo de assinatura (opcional) | `query allAccount(id)` | `_id` da assinatura ativa do tipo pedido |
+| `removeSubscription` | `p` = subscriptionId, **ou** `p` = id da conta + `t` = tipo | `mutation deleteStripeSubscription` | Cancela no fim do período |
 | `removeSubscriptionImmediately` | `p` = subscriptionId | `mutation deleteStripeSubscriptionImmediately` | Cancela na hora |
 
-Quem usa: `components/organisms/PaymentSystem.js`, `components/organisms/componentsUserPage/PlansAndPayment.js`, `pages/prices.js` e `pages/chatbot-lp.js`.
+Quem usa: `components/organisms/PaymentSystem.js`, `components/organisms/componentsUserPage/PlansAndPayment.js`, `pages/prices.js`, `pages/chatbot-lp.js` e `fetchChatbotPlan` em `utils.js`.
+
+O id da conta é o número depois de `AccountNode:` no cookie `userBD`. `getSubscriptionActive` e `removeSubscription` (quando recebe `t`) só aceitam id numérico e o colocam **inline** na query (`allAccount(id: "123")`). Não troque por variável GraphQL (`query ($id: ID)`): o backend responde *"You do not have permission to perform this action"* e o cancelamento para de funcionar (veja [Problemas comuns](#cancelamento-não-encontra-a-assinatura)).
+
+## Seleção de planos (`constants/stripePlans.js`)
+
+Cada preço é identificado por **`productSlug` + `interval` + `region`**, nunca pelo `amount`. O valor muda quando alguém reprecifica no dashboard do Stripe, e selecionar pelo valor quebrava a escolha do plano.
+
+| Chave | `productSlug` | `interval` |
+|---|---|---|
+| `bd_pro_month` | `bd_pro` | `month` |
+| `bd_pro_year` | `bd_pro` | `year` |
+| `bd_chatbot_month` | `chatbot` | `month` |
+| `bd_chatbot_year` | `chatbot` | `year` |
+
+- `selectPlans(edges)` resolve as 4 chaves a partir da resposta do `getPlans`. Ela é usada em `PlansAndPayment.js`, `prices.js` e `chatbot-lp.js`.
+- `findPlan(edges, filtro, região, chave)` busca um preço só. `fetchChatbotPlan` usa essa função.
+- A região vendida hoje é só `br` (`PlanRegion`). Todo Price no Stripe precisa ter o metadata **`region`**, senão ele não é encontrado.
+- Sem nenhum preço compatível, `findPlan` registra um `console.warn` e devolve `undefined`. Com mais de um, avisa e usa o primeiro.
+
+Para adicionar uma região ou um produto, crie os Prices no Stripe com `region` no metadata e ajuste `PlanKeys`/`planFilters`.
 
 ## Fluxo de pagamento (`PaymentSystem.js`)
 
@@ -79,7 +99,9 @@ O Stripe notifica o **backend**, não o website. O backend usa [dj-stripe](https
 ## Testando
 
 - Cartões de teste: [docs.stripe.com/testing](https://docs.stripe.com/testing). Exemplo: `4242 4242 4242 4242`, qualquer data futura e qualquer CVC.
-- O fluxo de pagamento tem teste E2E em `next/cypress/e2e/payment.cy.js`, que usa `cypress-plugin-stripe-elements`. Veja [Testes com o Cypress](Testes-com-o-Cypress).
+- O fluxo de pagamento tem teste E2E em `next/cypress/e2e/payment.cy.js`, que usa `cypress-plugin-stripe-elements`. Veja [Testes](Testes).
+- No CI, o Cypress roda contra o **staging deployado**, não contra o código do PR. Se o PR mexe nas rotas de Stripe, o teste só reflete a mudança depois que ela chega em `staging`. Para testar o código da branch, rode localmente com `NEXT_PUBLIC_BASE_URL_FRONTEND=http://localhost:3000`.
+- O spec assina e cancela um BD Pro de verdade (modo teste) com o usuário do Cypress. O `before` cancela qualquer assinatura que tenha sobrado, usando `getSubscriptionActive` + `removeSubscriptionImmediately`.
 
 ## Problemas comuns
 
@@ -95,10 +117,16 @@ mutation ($priceId: ID!, $coupon: String) {
 
 Causa comum em staging: **"You cannot combine currencies on a single customer"**. O cliente no Stripe já tem assinatura ou fatura em outra moeda (por exemplo, BRL) e o `priceId` escolhido é de outra (por exemplo, USD). Use um preço na mesma moeda ou outro usuário de teste.
 
-### `getPlans` registra erro 400 no log
+### Um plano não aparece ou o preço fica vazio
 
-É esperado. A rota tenta primeiro buscar os preços com o campo `currency` e, se o backend recusar, repete a busca sem ele. O erro 400 da primeira tentativa aparece no log, mas a resposta final vem correta.
+Procure no console do navegador o aviso `Stripe price "<chave>" for region "br" not found`. Ele aparece quando nenhum preço ativo bate com `productSlug` + `interval` + `region`. Normalmente falta o metadata `region` no Price do Stripe, ou o `productSlug` está diferente. Se o aviso for de *matched N active prices*, existe mais de um preço ativo para a mesma combinação: desative o antigo no Stripe.
 
 ### `getSubscriptionActive` responde 404
 
-Significa que a conta não tem assinatura com `isActive: true` do tipo pedido (`t=bd_pro` ou `t=chatbot`). Assinaturas canceladas ou expiradas continuam na conta, mas inativas.
+Significa que a conta não tem assinatura com `isActive: true` do tipo pedido (`t=bd_pro` ou `t=chatbot`). Assinaturas canceladas ou expiradas continuam na conta, mas inativas. A rota também devolve 404 quando o id da conta não é numérico.
+
+### Cancelamento não encontra a assinatura
+
+Sintomas: o botão de cancelar falha, ou o Cypress encontra o usuário de teste com BD Pro ativo e falha em cascata (não acha "BD Grátis" nem "Comparar planos").
+
+Confira se `getSubscriptionActive.js` e `removeSubscription.js` passam o id **inline** em `allAccount(id: "...")`. Com variável GraphQL, o backend nega permissão, a rota responde 500/404 e nada é cancelado. Se o código estiver certo e o usuário do Cypress ficou com assinatura presa, rodar o spec localmente contra o staging faz o `before` cancelar a sobra.

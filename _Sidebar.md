@@ -9,8 +9,9 @@
   - [CI/CD e deploy](https://github.com/basedosdados/website/wiki/CI-CD-e-deploy)
   - [Internacionalização e domínios](https://github.com/basedosdados/website/wiki/Internacionalizacao-e-dominios)
   - [Stripe](https://github.com/basedosdados/website/wiki/Stripe)
-  - [Front-End](https://github.com/basedosdados/website/wiki/Front-End)
+  - [Estrutura do front-end](https://github.com/basedosdados/website/wiki/Estrutura-do-front-end)
+  - [Rotas da API Next](https://github.com/basedosdados/website/wiki/Rotas-da-API-Next)
+  - [Chatbot](https://github.com/basedosdados/website/wiki/Chatbot)
 - Testes
-  - [Testes com o Cypress](https://github.com/basedosdados/website/wiki/Testes-com-o-Cypress)
-  - [Como fazer bons testes](https://github.com/basedosdados/website/wiki/Como-fazer-bons-testes)
+  - [Testes](https://github.com/basedosdados/website/wiki/Testes)
 - [Wiki do Backend](https://github.com/basedosdados/backend/wiki)

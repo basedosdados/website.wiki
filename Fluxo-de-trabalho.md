@@ -57,7 +57,7 @@ Consequências:
 ## Automações nos PRs
 
 - **[Mergify](https://github.com/basedosdados/website/blob/main/.mergify.yaml):** atualiza automaticamente PRs desatualizados em relação ao destino (exceto drafts e PRs com conflito). Quando há conflito, comenta no PR e adiciona o label `conflict`.
-- **Cypress:** PRs para `main` que alteram `next/` rodam os testes end-to-end (`.github/workflows/cypress-tests.yml`). Veja [Testes com o Cypress](Testes-com-o-Cypress).
+- **Cypress:** PRs para `main` que alteram `next/` rodam os testes end-to-end (`.github/workflows/cypress-tests.yml`). Veja [Testes](Testes).
 
 ## Checklist antes de abrir os PRs
 

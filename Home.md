@@ -2,8 +2,6 @@
 
 Wiki do repositório [`basedosdados/website`](https://github.com/basedosdados/website): o front-end Next.js que serve [basedosdados.org](https://basedosdados.org) (pt), [data-basis.org](https://data-basis.org) (en) e [basedelosdatos.org](https://basedelosdatos.org) (es).
 
-> Esta wiki está sendo reorganizada. Páginas marcadas com ⚠️ ainda descrevem uma versão antiga do projeto e serão reescritas.
-
 ## Primeiros passos
 
 - [Arquitetura](Arquitetura) — como o site é montado, de onde vêm os dados e como funciona a autenticação
@@ -16,12 +14,13 @@ Wiki do repositório [`basedosdados/website`](https://github.com/basedosdados/we
 - [CI/CD e deploy](CI-CD-e-deploy) — workflows, ambientes, variáveis, Helm e GKE
 - [Internacionalização e domínios](Internacionalizacao-e-dominios) — traduções, os 3 domínios, ingress e rotas por idioma
 - [Stripe](Stripe) — fluxo de pagamento e rotas `pages/api/stripe`
-- [Front-End](Front-End) ⚠️ — organização dos componentes e estilos
+- [Estrutura do front-end](Estrutura-do-front-end) — pastas, atomic design, hooks, conteúdo, estilos e convenções
+- [Rotas da API Next](Rotas-da-API-Next) — mapa de `pages/api/*` e o que cada rota chama no backend
+- [Chatbot](Chatbot) — páginas, streaming de mensagens, rotas `pages/api/chatbot` e controle de acesso
 
 ## Testes
 
-- [Testes com o Cypress](Testes-com-o-Cypress) — testes end-to-end
-- [Como fazer bons testes](Como-fazer-bons-testes) — checklist de testes manuais
+- [Testes](Testes) — testes end-to-end com Cypress e checklist de testes manuais
 
 ## Wikis relacionadas
 
