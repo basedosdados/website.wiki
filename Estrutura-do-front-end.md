@@ -94,7 +94,7 @@ Markdown com *front matter* (lido com `gray-matter`), um diretório por idioma. 
 | `content/termsOfService.js`, `privacyPolicy.js` | Componentes React | Import direto | `terms.js` |
 | `blog/{pt,en,es}/` | `.md` → MDX, nome do arquivo = slug | `pages/api/blog` | `blog/*` |
 
-Para criar um post, adicione `blog/<idioma>/<slug>.md` e coloque as imagens em `public/blog/<slug>/`. O front matter tem `title`, `description`, `date.created`, `authors`, `thumbnail` e `categories`.
+Para criar um post, adicione `blog/<idioma>/<filename>.md` (o mesmo `filename` nos três idiomas) e coloque as imagens em `public/blog/<filename>/`. O front matter tem `title`, `description`, `date.created`, `authors`, `thumbnail`, `categories`, `published` e, opcionalmente, `slug` para a URL naquele idioma. Detalhes em [Conteúdo editorial](Conteudo-editorial).
 
 ## `public/`
 

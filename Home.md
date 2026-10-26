@@ -17,6 +17,8 @@ Wiki do repositório [`basedosdados/website`](https://github.com/basedosdados/we
 - [Estrutura do front-end](Estrutura-do-front-end) — pastas, atomic design, hooks, conteúdo, estilos e convenções
 - [Rotas da API Next](Rotas-da-API-Next) — mapa de `pages/api/*` e o que cada rota chama no backend
 - [Chatbot](Chatbot) — páginas, streaming de mensagens, rotas `pages/api/chatbot` e controle de acesso
+- [Conteúdo editorial](Conteudo-editorial) — blog trilíngue, docs, estudos de caso, FAQs e termos por dentro
+- [Testes A/B](Testes-AB) — `useABTestVariant`, testes em andamento e como medir
 
 ## Testes
 

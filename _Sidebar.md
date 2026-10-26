@@ -12,6 +12,8 @@
   - [Estrutura do front-end](https://github.com/basedosdados/website/wiki/Estrutura-do-front-end)
   - [Rotas da API Next](https://github.com/basedosdados/website/wiki/Rotas-da-API-Next)
   - [Chatbot](https://github.com/basedosdados/website/wiki/Chatbot)
+  - [Conteúdo editorial](https://github.com/basedosdados/website/wiki/Conteudo-editorial)
+  - [Testes A/B](https://github.com/basedosdados/website/wiki/Testes-AB)
 - Testes
   - [Testes](https://github.com/basedosdados/website/wiki/Testes)
 - [Wiki do Backend](https://github.com/basedosdados/backend/wiki)
