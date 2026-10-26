@@ -51,8 +51,6 @@ Todas leem o token do cookie (`req.cookies.token`) e chamam o GraphQL do backend
 
 Quem usa: `components/organisms/PaymentSystem.js`, `components/organisms/componentsUserPage/PlansAndPayment.js`, `pages/prices.js`, `pages/chatbot-lp.js` e `fetchChatbotPlan` em `utils.js`.
 
-O id da conta é o número depois de `AccountNode:` no cookie `userBD`. `getSubscriptionActive` e `removeSubscription` (quando recebe `t`) só aceitam id numérico e o colocam **inline** na query (`allAccount(id: "123")`). Não troque por variável GraphQL (`query ($id: ID)`): o backend responde *"You do not have permission to perform this action"* e o cancelamento para de funcionar (veja [Problemas comuns](#cancelamento-não-encontra-a-assinatura)).
-
 ## Seleção de planos (`constants/stripePlans.js`)
 
 Cada preço é identificado por **`productSlug` + `interval` + `region`**, nunca pelo `amount`. O valor muda quando alguém reprecifica no dashboard do Stripe, e selecionar pelo valor quebrava a escolha do plano.
@@ -123,10 +121,10 @@ Procure no console do navegador o aviso `Stripe price "<chave>" for region "br" 
 
 ### `getSubscriptionActive` responde 404
 
-Significa que a conta não tem assinatura com `isActive: true` do tipo pedido (`t=bd_pro` ou `t=chatbot`). Assinaturas canceladas ou expiradas continuam na conta, mas inativas. A rota também devolve 404 quando o id da conta não é numérico.
+Significa que a conta não tem assinatura com `isActive: true` do tipo pedido (`t=bd_pro` ou `t=chatbot`). Assinaturas canceladas ou expiradas continuam na conta, mas inativas.
 
 ### Cancelamento não encontra a assinatura
 
 Sintomas: o botão de cancelar falha, ou o Cypress encontra o usuário de teste com BD Pro ativo e falha em cascata (não acha "BD Grátis" nem "Comparar planos").
 
-Confira se `getSubscriptionActive.js` e `removeSubscription.js` passam o id **inline** em `allAccount(id: "...")`. Com variável GraphQL, o backend nega permissão, a rota responde 500/404 e nada é cancelado. Se o código estiver certo e o usuário do Cypress ficou com assinatura presa, rodar o spec localmente contra o staging faz o `before` cancelar a sobra.
+Se o usuário do Cypress ficou com assinatura presa, rodar o spec localmente contra o staging faz o `before` cancelar a sobra.
