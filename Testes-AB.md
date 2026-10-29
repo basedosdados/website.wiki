@@ -54,7 +54,7 @@ Os dois testes são mutuamente exclusivos na página: com banner de assinatura, 
 
 ## Medição
 
-Os eventos vão para `window.dataLayer` (helpers em `utils.js`). O GTM (`GTM-5NWMN98`) é carregado em `pages/_app.js` só em `basedosdados.org`, `staging.` e `development.` (este com o ambiente de preview do GTM). Localmente o push acontece, mas nada consome. Não há `gtag()` direto nem Hotjar ligado a A/B no código; o Hotjar aparece só como âncoras de survey (`hotjarSurveyGuiaDeUso`, `hotjarSurveyBlog`).
+Os eventos vão para `window.dataLayer` (helpers em `utils.js`). O GTM é carregado em `pages/_app.js` nos builds de produção (os três domínios), `staging.` e `development.` (este com o ambiente de preview do GTM). Localmente o push acontece, mas nada consome. O fluxo completo e o catálogo de todos os eventos estão em [Eventos do GA](Eventos-do-GA). Não há `gtag()` direto nem Hotjar ligado a A/B no código; o Hotjar aparece só como âncoras de survey (`hotjarSurveyGuiaDeUso`, `hotjarSurveyBlog`).
 
 | Teste | Gatilho | Evento (`event`) | Dados |
 |---|---|---|---|

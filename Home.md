@@ -19,6 +19,7 @@ Wiki do repositório [`basedosdados/website`](https://github.com/basedosdados/we
 - [Chatbot](Chatbot) — páginas, streaming de mensagens, rotas `pages/api/chatbot` e controle de acesso
 - [Conteúdo editorial](Conteudo-editorial) — blog trilíngue, docs, estudos de caso, FAQs e termos por dentro
 - [Testes A/B](Testes-AB) — `useABTestVariant`, testes em andamento e como medir
+- [Eventos do GA](Eventos-do-GA) — `dataLayer` → GTM → GA4, catálogo de eventos e como adicionar um novo
 
 ## Testes
 

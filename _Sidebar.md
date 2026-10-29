@@ -14,6 +14,7 @@
   - [Chatbot](https://github.com/basedosdados/website/wiki/Chatbot)
   - [Conteúdo editorial](https://github.com/basedosdados/website/wiki/Conteudo-editorial)
   - [Testes A/B](https://github.com/basedosdados/website/wiki/Testes-AB)
+  - [Eventos do GA](https://github.com/basedosdados/website/wiki/Eventos-do-GA)
 - Testes
   - [Testes](https://github.com/basedosdados/website/wiki/Testes)
 - [Wiki do Backend](https://github.com/basedosdados/backend/wiki)
