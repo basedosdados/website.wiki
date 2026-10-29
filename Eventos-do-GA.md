@@ -48,7 +48,7 @@ Alguns eventos levam flags lidas do cookie `userBD` (`getUserFromCookie()`):
 | Parâmetro | Significado |
 |---|---|
 | `is_logged_in` | Há usuário logado |
-| `is_bd_pro` / `has_bd_pro` | Usuário tem assinatura BD Pro (os dois nomes existem; veja [Pontos de atenção](#pontos-de-atenção)) |
+| `is_bd_pro` / `has_bd_pro` | Usuário tem assinatura BD Pro. É o mesmo dado com dois nomes: `open_chatbot` do menu usa `is_bd_pro` e o de `PlansAndPayment.js` usa `has_bd_pro`, então no GA viram duas dimensões |
 | `has_chatbot_subscription` | Usuário tem assinatura do chatbot |
 | `is_mobile` | Layout mobile |
 | `page_path` | Caminho da página onde o clique aconteceu |
@@ -152,7 +152,7 @@ Valores de `menu_placement` em uso: `top`, `desktop`, `desktop_header_right`, `d
 ## Testar
 
 - **No navegador, em qualquer ambiente:** depois do clique, rode `window.dataLayer` no console e confira o último objeto.
-- **Em staging:** o GTM carrega no ambiente de *preview*. Abra o *Tag Assistant* do GTM apontando para `staging.basedosdados.org` para ver quais tags dispararam.
+- **Em development:** o GTM carrega no ambiente de *preview*. Abra o *Tag Assistant* do GTM apontando para `development.basedosdados.org` para ver quais tags dispararam.
 - **No GA4:** *Admin → DebugView* (com o Tag Assistant ativo) ou o relatório *Tempo real*.
 
 ## Remover um evento
