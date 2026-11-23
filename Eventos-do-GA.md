@@ -108,6 +108,7 @@ Valores de `menu_placement` em uso: `top`, `desktop`, `desktop_header_right`, `d
 | `bd_empresas_card_price` | Card BD Empresas em `/prices` | `plan_interval` |
 | `exchange_email_gcp` | Troca do e-mail do BigQuery | `value`: `section_bigquery` (página do usuário) ou `checkout_de_pagamento` |
 | `open_chatbot` | Modal de pagamento concluído / seção de planos (`PlansAndPayment.js`) | `value` (`payment_success_modal` ou `user_plans_section`), `plan_interval`, `product_slug`, `has_chatbot_subscription`, `has_bd_pro`, `is_logged_in`, `chatbot_subscription_canceled`, `page_path` |
+| `subscription_reactivated` | Reativação concluída no checkout "Continuar assinatura" (`PlansAndPayment.js`) | `product` (`chatbot`/`bd_pro`), `from_trial` (a assinatura estava em trial), `plan_interval` (`month`/`year`), `coupon` (promotion code, só se usado) |
 | `chatbot_trial_survey` | Pesquisa ao iniciar o trial do chatbot | `value`: resposta escolhida ou `skipped` |
 | `chatbot_trial_followup` | Chegada pelo e-mail de follow-up do trial (`ChatbotAccessGate.js`) | `value: "email"`, `utm_*`, `is_logged_in` |
 

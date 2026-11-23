@@ -45,6 +45,7 @@ Todas leem o token do cookie (`req.cookies.token`) e chamam o GraphQL do backend
 | `createSubscription` | `p` = priceId, `c` = cupom (opcional) | `mutation createStripeSubscription` | `clientSecret` |
 | `validateStripeCoupon` | `p` = priceId, `c` = cupom | `mutation validateStripeCoupon` | `isValid`, `discountAmount`… |
 | `startChatbotTrial` | `p` = priceId | `mutation startChatbotTrial` | `chatbotTrialEndsAt`, `started` |
+| `reactivateSubscription` | `p` = id da conta, `t` = tipo (`bd_pro`/`chatbot`), `pr` = priceId (opcional), `c` = cupom (opcional) | `mutation reactivateStripeSubscription` | `clientSecret` (SetupIntent), `ok: true` (reativou na hora) ou `400 { error }` com a mensagem do backend |
 | `getSubscriptionActive` | `p` = id da conta, `t` = tipo de assinatura (opcional) | `query allAccount(id)` | `_id` da assinatura ativa do tipo pedido |
 | `removeSubscription` | `p` = subscriptionId, **ou** `p` = id da conta + `t` = tipo | `mutation deleteStripeSubscription` | Cancela no fim do período |
 | `removeSubscriptionImmediately` | `p` = subscriptionId | `mutation deleteStripeSubscriptionImmediately` | Cancela na hora |
@@ -82,7 +83,33 @@ Para adicionar uma região ou um produto, crie os Prices no Stripe com `region` 
    - caso contrário, usa `stripe.confirmPayment({ elements, redirect: 'if_required' })`.
 6. O resultado chama `onSucess()` (status `succeeded`) ou `onErro()` (por exemplo, `card_declined`).
 
+Com a prop `reactivation` (`{ userId, type, sendPrice }`), o passo 1 chama `/api/stripe/reactivateSubscription` no lugar de `createSubscription` e do trial. Veja [Reativação de assinatura](#reativação-de-assinatura).
+
 Os dados do cartão vão direto do navegador para o Stripe, sem passar pelo website ou pelo backend.
+
+## Reativação de assinatura
+
+Quem tem assinatura do **chatbot** ou do **BD Pro** ainda `trialing`/`active`, mas com cancelamento agendado, pode desfazer o cancelamento. BD Pro Empresas fica de fora (o front não oferece a opção).
+
+**Quando aparece** (`utils.js`):
+
+- `canReactivateSubscription(user, product)`: o usuário tem a assinatura do produto e ela tem `canceledAt`. O backend preenche `canceledAt` tanto para `cancel_at` quanto para `cancel_at_period_end`.
+- `getCampaignSubscriptionAction(user, product)`: decide o que fazer com um link de campanha (`/prices?checkout=...&coupon=...`). Sem assinatura → `checkout`; com cancelamento agendado → `reactivate`; com assinatura ativa sem cancelamento → `dismiss` (o link é ignorado).
+- Nos cards de `PlansAndPayment.js`, o botão de cancelar (que ficava desabilitado) vira **"Continuar assinatura"**.
+
+**Regras do checkout de reativação**:
+
+- **Trial do chatbot**: mantém os dias grátis restantes, permite trocar mensal/anual (`canSwitchIntervalOnReactivation`) e **sempre** pede cartão (SetupIntent), mesmo que o Customer já tenha um salvo.
+- **Assinatura paga**: mantém o intervalo atual (`getReactivationInterval`). Com cartão salvo, o backend reativa na hora e a rota devolve `ok: true`, sem formulário.
+- Só manda `pr` (priceId) quando o intervalo pode mudar (`sendPrice`).
+- Erros do backend (cupom de primeira compra, cupom de outro customer etc.) voltam para a etapa do plano, com a mensagem em vermelho (`onReactivationError`). As mensagens já vêm em português.
+- Um cupom novo substitui o desconto que a assinatura já tinha.
+
+**Depois do sucesso**: abre um modal próprio. Ao fechar, a página espera o webhook zerar o `canceledAt` (`reactivationReflectedInUserData`) antes de recarregar. No caminho com SetupIntent, quem reativa é o webhook `setup_intent.succeeded` do backend; até ele chegar, a assinatura continua com o cancelamento agendado.
+
+Evento de GA: `subscription_reactivated` (veja [Eventos do GA](Eventos-do-GA)).
+
+Limitação conhecida: `validateStripeCoupon` (a prévia de desconto) ainda não checa as restrições do promotion code, então pode mostrar o desconto de um cupom que a reativação vai recusar.
 
 ## Webhooks
 
@@ -90,7 +117,7 @@ O Stripe notifica o **backend**, não o website. O backend usa [dj-stripe](https
 
 - `customer.subscription.created`, `.updated`, `.deleted`, `.paused`, `.resumed`
 - `customer.updated`
-- `setup_intent.succeeded`
+- `setup_intent.succeeded` (também finaliza a reativação quando o SetupIntent tem `metadata.action = "reactivate"`)
 
 É nos webhooks que o backend libera ou remove o acesso: grupo do Google para o BD Pro e `has_chatbot_access` para o chatbot. Se um pagamento foi aprovado e o acesso não apareceu, o problema provavelmente está no webhook do backend, não no front-end.
 
