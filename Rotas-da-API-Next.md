@@ -22,7 +22,9 @@ const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/v1/graphql`
 
 Algumas rotas usam endpoints REST do backend, no mesmo `NEXT_PUBLIC_API_URL`: `/search/`, `/facet_values/`, `/tables/stats/`, `/tables/<id>/columns/` e `/account/account_activate_confirm/<uid>/<token>/`. O chatbot usa `process.env.CHATBOT_URL`.
 
-As rotas de `user/` mandam os argumentos em variáveis GraphQL (`variables`), assim como `refreshToken` e `lib/requireChatbotAuth.js`. Fora de `user/`, a maioria ainda monta a query por interpolação de string (`allTable (id: "${id}")`). A troca dessas rotas para `variables` está em revisão no [#1779](https://github.com/basedosdados/website/pull/1779). O locale vira sufixo de campo com `capitalize` do lodash (`name${capitalize(locale)}` → `namePt`, `nameEn`, `nameEs`). O #1779 troca isso por `localeSuffix` (`lib/graphqlLocale.js`), que só aceita `pt`, `en` e `es`.
+Os argumentos vão em variáveis GraphQL tipadas (`variables`), não interpolados no texto da query. Ids, slugs, tokens e credenciais são declarados como obrigatórios (`ID!`, `String!`): se o valor faltar, a chamada falha em vez de rodar uma consulta sem filtro. Nas notificações de tabela, o `userId` é validado (só dígitos) e vai como `Int`.
+
+O locale vira sufixo de nome de campo (`namePt`, `nameEn`, `nameEs`), e isso não pode ser variável. O helper `localeSuffix` (`lib/graphqlLocale.js`) só aceita `pt`, `en` e `es` e usa `pt` para qualquer outro valor, então o locale da URL não entra cru na query.
 
 **Exceção: o id da conta vai escrito na query.** No backend, `allAccount`, `CreateUpdateAccount` e `DeleteAccount` passam pelo `owner_required` (`backend/custom/graphql_jwt.py`). Ele descobre o dono da conta procurando `id: "123"` no texto bruto da requisição e ignora as `variables`. Se o id for em `variables`, todo usuário que não é staff recebe "You do not have permission". Staff passa sempre, então o erro não aparece quando o teste é feito com conta de admin. Por isso as rotas de conta usam `accountIdLiteral` (`lib/accountId.js`), que só aceita dígitos e escreve o id na query, e mandam o resto (senha, nome, telefone) em `variables`. `updatePictureProfile` usa `accountIdDigits`, sem aspas, porque o upload é multipart. As rotas `stripe/` que consultam `allAccount` seguem a mesma regra.
 
@@ -110,7 +112,6 @@ Proxy para `${CHATBOT_URL}/api/v1/chatbot/...`. Todas usam `requireChatbotAuth`:
 | `getSpatialCoverage` | rota | `id` (UUID), `locale` | `query allDataset(id) { spatialCoverageName<Locale> }` | não | `pages/dataset/[dataset].js` |
 | `getSearchDatasets` | cliente | `filter`, `page`, `locale` | REST `GET /search/` | não | `pages/search.js` |
 | `getMoreFacetSearchDatasets` | cliente | `facet`, `params`, `locale` | REST `GET /facet_values/` | não | `components/atoms/FilterAccordion.js` |
-| `getDatasetEdit`, `postDataset`, `deleteDataset` | cliente | — | `allDataset`, `CreateUpdateDataset`, `DeleteDataset` | via `js-cookie` | ninguém (remoção em revisão no [#1778](https://github.com/basedosdados/website/pull/1778)) |
 
 ### `informationRequests`, `rawDataSources`, `researchPapers`
 
@@ -155,7 +156,6 @@ Assinaturas, planos e cupons. Documentado em [Stripe](Stripe#rotas-da-api-pagesa
 | `toggleTableUpdateNotification` | rota | `p`, `q`, `s` = status atual | `mutation TableUpadateNotification` ou `DeactivateTableUpadateNotification` | sim | `TablePage.js` |
 | `disableAllTableUpdateNotifications` | rota | `p` = usuário | `mutation DeactivateAllTableUpadateNotification` | sim | `componentsUserPage/Account.js` |
 | `getBigTableQuery` | cliente | `id`, `columns`, `includeTranslation` | `query getTableOneBigTableQuery` | não | `components/molecules/DataInformationQuery.js` |
-| `getTableEdit`, `postTable`, `deleteTable`, `getAllTableInDataset` | cliente | — | `allTable`, `CreateUpdateTable`, `DeleteTable` | via `js-cookie` | ninguém (remoção em revisão no [#1778](https://github.com/basedosdados/website/pull/1778)) |
 
 **Download (`downloadTable`):** se `d` decodificado for `"false"`, a rota responde 500. Com token cujo payload tem `is_subscription_active: true`, baixa `${URL_DOWNLOAD_CLOSED}<dataset>/<tabela>/<tabela>_bdpro.csv.gz`. Senão, com `s === "free"`, baixa `${URL_DOWNLOAD_OPEN}<dataset>/<tabela>/<tabela>.csv.gz`. Se o primeiro download falhar, a rota tenta o arquivo aberto. O arquivo vem de `https://storage.googleapis.com/` e é repassado em stream com `Content-Type: application/gzip`.
 
@@ -220,17 +220,15 @@ A assinatura BD Pro é identificada pelo slug em `stripeSubscription`: contém `
 |---|---|---|---|
 | `setPermissionSudo` | `p` = é admin, `q` = email | Grava o cookie `httpOnly` `permission_sudo` com `{ isAdmin, email }` (`isAdmin` booleano) | `pages/dataset/[dataset].js` |
 | `getPermissionSudo` | — | Lê o cookie e devolve `{ permission }`. Cookies no formato antigo (`hasSudo`) voltam como `null` | `pages/dataset/[dataset].js` |
-| `isEmailInGoogleGroup` | `p` = email | `query isEmailInGoogleGroup` | ninguém (remoção em revisão no [#1778](https://github.com/basedosdados/website/pull/1778)) |
-| `getAllUsers` | — | `query allAccount` (todas as contas) com o token do cookie | ninguém (remoção em revisão no [#1778](https://github.com/basedosdados/website/pull/1778)) |
 | `getUserTestCypress` (POST) | `a` = email, `p` = senha | `authToken` + `allAccount(id)`. Devolve token e usuário, ou 500 se a busca do usuário falhar | `cypress/support/commands.js` |
 
 ## Pontos de atenção
 
-- **Rotas que respondem 200 em erro:** `deletePictureProfile`, `getAllUsers` e `updateProfile` respondem `200` com corpo vazio quando a chamada falha (o `catch` não retorna nada). `updateUser` responde `200` com `{ errors: [...] }`.
+- **Rotas que respondem 200 em erro:** `deletePictureProfile` e `updateProfile` respondem `200` com corpo vazio quando a chamada falha (o `catch` não retorna nada). `updateUser` responde `200` com `{ errors: [...] }`.
 - **Formatos de erro diferentes:** além de `{ error, success: false }`, há `{ errors }` (`getAllPeople`, `updateProfileSurvey`), `[]` com 500 (`getTeamMembers`), `false` com 500 (`getAlreadySubscribed`) e `{ spatialCoverage: null }` (`getSpatialCoverage`).
 - **Handlers que quebram no próprio erro:** em `areas/*`, a função devolve `null` no `catch` e o handler acessa `result.errors`, o que gera um `TypeError`. Em `themes/getDatasetsByThemes`, o `catch` faz `return "err"` sem responder, então a requisição fica pendurada até o timeout.
-- **Arquivos que não são handlers em `pages/api/`:** os `getAll*` de `license`, `organizations`, `pipeline`, `status` e `tags`, os `index.js` e os módulos de cliente de `datasets`/`tables` também viram URLs `/api/...`. Chamados por HTTP, não respondem. Os de edição (`postDataset`, `deleteDataset`, `postTable`, `deleteTable`, `getDatasetEdit`, `getTableEdit`, `getAllTableInDataset`) leem o token com `js-cookie`, mas o cookie `token` é `httpOnly` e não é legível no JS. Nenhum deles tem chamador.
-- **Rotas sem chamador no repositório:** `areas/*`, `themes/getAllThemes`, `themes/getAllDatasets`, `keys/isKeyActive`, `user/isEmailInGoogleGroup`, `user/getAllUsers` e a rota HTTP de `researchers/getInvitedResearchers`. `isKeyActive` pode ser chamada de fora do website. Confirme antes de remover.
+- **Arquivos que não são handlers em `pages/api/`:** os `getAll*` de `license`, `organizations`, `pipeline`, `status` e `tags`, os `index.js` e os módulos de cliente de `datasets`/`tables` também viram URLs `/api/...`. Chamados por HTTP, não respondem.
+- **Rotas sem chamador no repositório:** `areas/*`, `themes/getAllThemes`, `themes/getAllDatasets`, `keys/isKeyActive` e a rota HTTP de `researchers/getInvitedResearchers`. `isKeyActive` pode ser chamada de fora do website. Confirme antes de remover.
 - **Chamadas diretas do navegador ao backend:** `getSearchDatasets`, `getMoreFacetSearchDatasets` e `getBigTableQuery` são importados por componentes e rodam no cliente, sem passar pelas rotas Next.
 - **Senha na query string:** `getToken`, `registerAccount`, `updatePassword` e `getUserTestCypress` recebem a senha em base64 na URL. Base64 não é criptografia, e a URL pode aparecer em logs.
 - **Conta de serviço em rota pública:** `getIdUser`, `getAllPeople` e `getTeamMembers` autenticam no backend com `BACKEND_AUTH_EMAIL`/`BACKEND_AUTH_PASSWORD`, a cada chamada. `getIdUser` não exige login e diz se um email tem conta ativa.
