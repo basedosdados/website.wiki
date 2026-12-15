@@ -1,6 +1,124 @@
 # Testes
 
-Como o website é testado: testes end-to-end (E2E) com [Cypress](https://docs.cypress.io/) em `next/cypress/` e um checklist para testes manuais. Para subir o projeto, veja [Setup local](Setup-local).
+O website tem dois tipos de teste automatizado, além dos testes manuais:
+
+| | Testes unitários | Testes end-to-end (E2E) |
+|---|---|---|
+| Ferramenta | [Vitest](https://vitest.dev/) | [Cypress](https://docs.cypress.io/) |
+| Onde ficam | `next/__tests__/` | `next/cypress/` |
+| O que testam | Funções, rotas `pages/api/*`, hooks e componentes com lógica, isolados e com as dependências mockadas | Fluxos completos no navegador (login, cadastro, pagamento) |
+| Precisa do site no ar | Não | Sim |
+| No CI | PRs para `development`, `staging` e `main` | PRs para `main` |
+
+Para subir o projeto, veja [Setup local](Setup-local).
+
+# Testes unitários (Vitest)
+
+## Rodando
+
+Use o Node da versão do `next/.nvmrc` (20.18.1). Não é preciso subir o site nem carregar o `.env`.
+
+```bash
+cd next
+nvm use
+npm test                    # modo watch: roda de novo a cada arquivo salvo
+npm run test:run            # roda tudo uma vez, como no CI
+npm run test:run -- phone   # só os arquivos com "phone" no caminho
+npm run test:coverage       # com relatório de cobertura (HTML em next/coverage/)
+```
+
+## Estrutura
+
+`next/__tests__/` espelha a estrutura do código. O nome do arquivo termina em `.test.js`: o teste de `lib/authCookie.js` é `__tests__/lib/authCookie.test.js`.
+
+```
+next/
+├── vitest.config.mjs
+└── __tests__/
+    ├── setup.js      # roda antes de cada arquivo de teste: jest-dom e mocks globais
+    ├── utils/        # funções de utils.js, separadas por tema (phone, subscription, domain…)
+    ├── constants/    # findPlan e selectPlans, de stripePlans.js
+    ├── lib/          # authCookie, accountId, requireChatbotAuth, chatbot/messages…
+    ├── api/          # rotas de pages/api/*
+    ├── hooks/
+    └── components/
+```
+
+## O que testar
+
+- **Vale a pena:** funções puras, rotas de API, hooks e componentes que tomam decisões (como `PaymentSystem` e `PhoneInput`).
+- **Não vale a pena:** componentes só visuais. Deixe para o Cypress.
+
+A cobertura é medida só em `utils.js`, `utils/`, `lib/`, `pages/api/` e `constants/stripePlans.js`. Ela é uma referência: o CI não falha se a cobertura cair.
+
+## Escrevendo um teste
+
+`describe`, `it`, `expect`, `vi`, `beforeEach` e `afterEach` são globais, não precisam de import. A API é quase igual à do Jest, com `vi` no lugar de `jest`.
+
+### Ambiente: `node` ou `jsdom`
+
+Os testes rodam no ambiente `node`, que não tem `window` nem `document`. Se o teste precisa de DOM (componentes, hooks, código que usa `window`), coloque na primeira linha do arquivo:
+
+```js
+// @vitest-environment jsdom
+```
+
+### Mocks globais
+
+O `setup.js` já substitui:
+
+- `next/router`: `useRouter` devolve a rota `/` com `locale: "pt"`;
+- `next-i18next`: `t("chave")` devolve a própria chave, então os testes procuram a chave, não o texto traduzido;
+- `window.gtag` e `window.dataLayer`, zerados antes de cada teste com DOM.
+
+Para outro valor, faça um `vi.mock` do mesmo módulo no arquivo de teste.
+
+### Helpers
+
+| Arquivo | O que oferece |
+|---|---|
+| `api/helpers.js` | `createMocks` (cria `req` e `res`), `b64` (parâmetro em base64), `gqlResponse` e `gqlErrors` (respostas do GraphQL) |
+| `hooks/renderHook.js` | `renderHook`. A versão 12 do Testing Library, exigida pelo React 17, não tem essa função |
+| `components/render.js` | `renderWithChakra`, que renderiza o componente dentro do `ChakraProvider` |
+
+### Exemplo: rota de API
+
+Nas rotas, mocke o `axios` e confira o status, a resposta e o que foi enviado ao backend:
+
+```js
+import axios from "axios"
+import handler from "../../../pages/api/stripe/createSubscription"
+import { createMocks, b64, gqlResponse } from "../helpers"
+
+vi.mock("axios")
+
+it("cria a assinatura com o token do cookie", async () => {
+  axios.mockResolvedValue(gqlResponse({ createStripeSubscription: { clientSecret: "cs_123" } }))
+  const { req, res } = createMocks({
+    query: { p: b64("price_1") },
+    cookies: { token: "tok" },
+  })
+
+  await handler(req, res)
+
+  expect(res.statusCode).toBe(200)
+  expect(res.body).toBe("cs_123")
+  expect(axios.mock.calls[0][0].headers).toEqual({ Authorization: "Bearer tok" })
+})
+```
+
+Teste também os caminhos de erro: `errors` na resposta do GraphQL e falha de rede (`axios.mockRejectedValue`).
+
+## Quando escrever
+
+- **Bug corrigido ganha teste de regressão:** um teste que falha sem a correção e passa com ela.
+- **Função nova em `utils.js`, `utils/` ou `lib/` entra com teste** no mesmo PR.
+
+## CI: `.github/workflows/unit-tests.yml`
+
+Roda `npm run test:run` em PRs para `development`, `staging` e `main` que alteram `next/**` ou o próprio workflow. Ao contrário do Cypress, **testa o código do PR**. O check aparece como **Vitest** e, por enquanto, é informativo: uma falha não bloqueia o merge.
+
+# Testes end-to-end (Cypress)
 
 ## Estrutura
 
@@ -115,7 +233,7 @@ npx cypress run --browser "$(node -e "process.stdout.write(require('puppeteer').
 - **Roda contra o staging deployado, não contra o código do PR.** O workflow não faz build nem sobe o site. Consequência: uma mudança em rota de API ou página só se reflete no teste depois de chegar em `staging`. Um PR para `main` pode falhar (ou passar) por causa do que está em staging, não do que o PR muda.
 - Em falha, as screenshots sobem como artifact `cypress-screenshots`.
 
-## Boas práticas
+# Boas práticas
 
 - **Antes de testar, liste o que pode dar errado** e transforme cada item num check (automatizado no Cypress, quando der).
 - **Rode todos os checks a cada mudança.** Um teste que passou antes não garante que vai passar de novo.

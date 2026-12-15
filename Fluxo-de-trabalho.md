@@ -57,6 +57,7 @@ Consequências:
 ## Automações nos PRs
 
 - **[Mergify](https://github.com/basedosdados/website/blob/main/.mergify.yaml):** atualiza automaticamente PRs desatualizados em relação ao destino (exceto drafts e PRs com conflito). Quando há conflito, comenta no PR e adiciona o label `conflict`.
+- **Vitest:** PRs para `development`, `staging` e `main` que alteram `next/` rodam os testes unitários (`.github/workflows/unit-tests.yml`). Veja [Testes](Testes).
 - **Cypress:** PRs para `main` que alteram `next/` rodam os testes end-to-end (`.github/workflows/cypress-tests.yml`). Veja [Testes](Testes).
 
 ## Checklist antes de abrir os PRs
@@ -64,5 +65,6 @@ Consequências:
 - [ ] `git branch --show-current` mostra a sua branch de feature
 - [ ] A branch foi criada a partir de um `main` atualizado
 - [ ] O site roda localmente sem erros (`npm run dev`)
+- [ ] Os testes unitários passam (`npm run test:run`)
 - [ ] Textos novos têm tradução em `pt`, `en` e `es` (`public/locales/`)
 - [ ] Três PRs abertos: `development`, `staging` e `main` (para mudanças só de docs, normalmente só `main`)

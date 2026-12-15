@@ -130,4 +130,4 @@ Funções compartilhadas, sem organização por domínio. Os grupos principais:
 - **Busca de dados no cliente:** `fetch("/api/...")` dentro de `useEffect`, com `useState`. O React Query só é usado em `useThreads` e `useChatbotAuth`. Nunca chame o backend direto do navegador. Passe sempre por uma rota em `pages/api/`.
 - **Busca de dados no servidor:** a página importa a função de `pages/api/` e chama no `getStaticProps`/`getServerSideProps` (ex.: `getAllFAQs`, `getUserGuide`).
 - **i18n:** componentes chamam `useTranslation('<namespace>')` do `next-i18next`, e a página carrega os namespaces com `serverSideTranslations(locale, [...])`. Um namespace novo precisa existir nos três idiomas em `public/locales/`. Mais em [Internacionalização e domínios](Internacionalizacao-e-dominios).
-- **Testes:** os testes E2E ficam em `cypress/`. Veja [Testes](Testes).
+- **Testes:** os testes unitários ficam em `__tests__/`, que espelha a estrutura do código, e os E2E em `cypress/`. Veja [Testes](Testes).

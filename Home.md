@@ -23,7 +23,7 @@ Wiki do repositório [`basedosdados/website`](https://github.com/basedosdados/we
 
 ## Testes
 
-- [Testes](Testes) — testes end-to-end com Cypress e checklist de testes manuais
+- [Testes](Testes) — testes unitários com Vitest, testes end-to-end com Cypress e boas práticas
 
 ## Wikis relacionadas
 

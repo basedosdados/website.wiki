@@ -44,6 +44,7 @@ Os ambientes e suas variáveis ficam em [Settings → Environments](https://gith
 | `cd-staging.yaml` | Deploy (Staging) | fim do release de staging | Deploy via Helm no GKE |
 | `cd-prod.yaml` | Deploy (Production) | fim do release de produção | Deploy via Helm no GKE |
 | `release-chart.yaml` | Release Helm Chart | push em `main` alterando `charts/**` | Publica o chart com `chart-releaser` |
+| `unit-tests.yml` | Unit Tests | PR para `development`, `staging` ou `main` alterando `next/**` | Testes unitários com Vitest. Veja [Testes](Testes) |
 | `cypress-tests.yml` | Cypress Tests | PR para `main` alterando `next/**` | Testes E2E. Veja [Testes](Testes) |
 
 Os workflows de release só disparam quando o push altera `next/**` (exceto `next/cypress/**`) ou o próprio arquivo do workflow. Mudanças só em `README.md`, `charts/` ou na wiki não geram deploy.
